@@ -150,6 +150,7 @@ export class EnvironmentScene extends Phaser.Scene {
   // ── Four themed islands ───────────────────────────────────────────────────
   private drawIslands(W: number, H: number): void {
     const g = this.add.graphics().setDepth(8)
+    const isMobile = W < 640
     for (const isl of ISLAND_DEFS) {
       const cx=islCX(isl,W), cy=islCY(isl,H), iw=islW(isl,W), ih=islH(isl,H)
       const col=isl.colors
@@ -175,9 +176,11 @@ export class EnvironmentScene extends Phaser.Scene {
         g.fillTriangle(tx-6,ty+2,tx-10,ty+9,tx-2,ty+9)
       }
 
-      // Accent glow halos (the "magical ring" around each island)
-      g.fillStyle(col.accent, 0.06); g.fillEllipse(cx, cy, iw*1.45, ih*2.0)
-      g.fillStyle(col.accent, 0.04); g.fillEllipse(cx, cy, iw*1.90, ih*2.6)
+      // Accent glow halos — tighten on mobile to avoid neighbour bleed
+      const haloScale = isMobile ? 1.10 : 1.45
+      const haloScale2 = isMobile ? 1.30 : 1.90
+      g.fillStyle(col.accent, 0.06); g.fillEllipse(cx, cy, iw*haloScale,  ih*2.0)
+      g.fillStyle(col.accent, 0.04); g.fillEllipse(cx, cy, iw*haloScale2, ih*2.6)
       // Golden ring on grass line
       g.lineStyle(1.5, col.accent, 0.40); g.strokeEllipse(cx, cy-ih*0.06, iw*1.05, ih*0.25)
       // Drop shadow

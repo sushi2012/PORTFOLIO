@@ -26,14 +26,21 @@ export class IslandScene extends Phaser.Scene {
   // ── Signboards ────────────────────────────────────────────────────────────
   private buildSignboards(W: number, H: number): void {
     const g = this.add.graphics().setDepth(15)
+    // On narrow viewports the minimum board width of 130px causes boards to
+    // overlap. Scale everything down proportionally when the screen is small.
+    const isMobile = W < 640
+    const minBw    = isMobile ? Math.round(W * 0.18) : 130   // ~70px @ 390px screen
+    const minBh    = isMobile ? 44 : 64
+    const minPostH = isMobile ? 32 : 48
+
     for (const isl of ISLAND_DEFS) {
       const sx    = islSignX(isl,W)
       const surf  = islSurface(isl,W,H)
       const iw    = islW(isl,W)
       const ih    = islH(isl,H)
-      const bw    = Math.max(130, iw*0.66)
-      const bh    = Math.max(64,  ih*0.70)
-      const postH = Math.max(48,  ih*0.68)
+      const bw    = Math.max(minBw,  iw*0.66)
+      const bh    = Math.max(minBh,  ih*0.70)
+      const postH = Math.max(minPostH, ih*0.68)
       const by    = surf - postH - bh - 6
 
       // Wooden post
@@ -120,18 +127,26 @@ export class IslandScene extends Phaser.Scene {
 
   // ── Labels — bold, white, high contrast ───────────────────────────────────
   private buildLabels(W: number, H: number): void {
+    const isMobile = W < 640
+    const minBw    = isMobile ? Math.round(W * 0.18) : 130
+    const minBh    = isMobile ? 44 : 64
+    const minPostH = isMobile ? 32 : 48
+
     for (const isl of ISLAND_DEFS) {
       const sx    = islSignX(isl,W)
       const surf  = islSurface(isl,W,H)
       const iw    = islW(isl,W)
       const ih    = islH(isl,H)
-      const bw    = Math.max(130, iw*0.66)
-      const bh    = Math.max(64,  ih*0.70)
-      const postH = Math.max(48,  ih*0.68)
+      const bw    = Math.max(minBw,  iw*0.66)
+      const bh    = Math.max(minBh,  ih*0.70)
+      const postH = Math.max(minPostH, ih*0.68)
       const by    = surf - postH - bh - 6
       const midY  = by + bh/2
 
-      const lblSize = Math.max(14, Math.min(19, bw*0.128))
+      // Clamp label font size tighter on mobile so text fits the smaller board
+      const lblSize = isMobile
+        ? Math.max(9, Math.min(13, bw*0.128))
+        : Math.max(14, Math.min(19, bw*0.128))
       this.add.text(sx, midY-9, isl.label, {
         fontFamily: '"Trebuchet MS",Georgia,serif',
         fontSize:   `${lblSize}px`,
@@ -142,7 +157,9 @@ export class IslandScene extends Phaser.Scene {
         shadow: { color:'#'+isl.colors.accent.toString(16).padStart(6,'0'), blur:14, fill:true, offsetX:0, offsetY:1 },
       }).setOrigin(0.5).setDepth(17)
 
-      const subSize = Math.max(9, Math.min(11, bw*0.072))
+      const subSize = isMobile
+        ? Math.max(7, Math.min(9, bw*0.072))
+        : Math.max(9, Math.min(11, bw*0.072))
       this.add.text(sx, midY+10, isl.sublabel, {
         fontFamily: 'system-ui,Arial,sans-serif',
         fontSize:   `${subSize}px`,
@@ -155,15 +172,21 @@ export class IslandScene extends Phaser.Scene {
 
   // ── Hit zones + E-key prompt ───────────────────────────────────────────────
   private buildHitZones(W: number, H: number): void {
+    const isMobile = W < 640
+    const minBw    = isMobile ? Math.round(W * 0.18) : 130
+    const minBh    = isMobile ? 44 : 64
+    const minPostH = isMobile ? 32 : 48
+
+    const isTouch = window.matchMedia?.('(pointer: coarse)').matches ?? false
     for (const isl of ISLAND_DEFS) {
       const sx    = islSignX(isl,W)
       const surf  = islSurface(isl,W,H)
       const iw    = islW(isl,W)
       const ih    = islH(isl,H)
-      const bh    = Math.max(64,ih*0.70)
-      const postH = Math.max(48,ih*0.68)
-      const zoneW = Math.max(100,iw*0.70)
-      const zoneH = Math.max(80, postH+bh)
+      const bh    = Math.max(minBh, ih*0.70)
+      const postH = Math.max(minPostH, ih*0.68)
+      const zoneW = Math.max(minBw, iw*0.70)
+      const zoneH = Math.max(isMobile ? 60 : 80, postH+bh)
       const zoneCY= surf-(postH+bh)/2-3
 
       const zone  = this.add.rectangle(sx,zoneCY,zoneW,zoneH,0xffffff,0)
@@ -171,7 +194,6 @@ export class IslandScene extends Phaser.Scene {
       zone.on('pointerover',  ()=>zone.setFillStyle(0xffffff,0.04))
       zone.on('pointerout',   ()=>zone.setFillStyle(0xffffff,0.00))
       zone.on('pointerdown',  ()=>{
-        // Fire robot move first
         window.dispatchEvent(new CustomEvent(ROBOT_MOVE_EVENT, { detail: { id: isl.id, x: islCX(isl, W) } }))
         window.dispatchEvent(new CustomEvent(WALK_TO_EVENT,{detail:{id:isl.id,x:islCX(isl,W)}}))
         setTimeout(()=>{
@@ -179,10 +201,11 @@ export class IslandScene extends Phaser.Scene {
         },900)
       })
 
-      const prompt = this.add.text(sx, surf-postH-bh-26, '[ E ]  Explore', {
-        fontFamily:'monospace', fontSize:'12px',
+      const promptText = isTouch ? '✦ Tap to Explore' : '[ E ]  Explore'
+      const prompt = this.add.text(sx, surf-postH-bh-26, promptText, {
+        fontFamily:'monospace', fontSize: isMobile ? '10px' : '12px',
         color:'#fde68a', stroke:'#000000', strokeThickness:3,
-        backgroundColor:'#0a0518ee', padding:{x:8,y:4},
+        backgroundColor:'#0a0518ee', padding:{x:isMobile ? 5 : 8,y:4},
       }).setOrigin(0.5).setDepth(25).setAlpha(0)
 
       this.signZones.push({isl,prompt,promptVisible:false})
