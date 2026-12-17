@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import {
   ISLAND_DEFS,
   ROBOT_MOVE_EVENT,
+  layoutW,
   islCX,
   islSurface,
 } from '@/game/environments/IslandDefinitions'
@@ -30,7 +31,7 @@ export class RobotScene extends Phaser.Scene {
   constructor() { super({ key: SCENE_KEYS.ROBOT }) }
 
   create(): void {
-    const W = this.scale.width, H = this.scale.height
+    const W = layoutW(this.scale.width), H = this.scale.height
 
     // Start on center island (index 1 = skills, middle of 4)
     const startIsl = ISLAND_DEFS[1]
@@ -56,7 +57,7 @@ export class RobotScene extends Phaser.Scene {
     this.currentIslandIdx = idx
     this.isMoving = true
 
-    const W = this.scale.width, H = this.scale.height
+    const W = layoutW(this.scale.width), H = this.scale.height
     const target = ISLAND_DEFS[idx]
     const targetX = islCX(target, W)
     const targetY = islSurface(target, W, H)

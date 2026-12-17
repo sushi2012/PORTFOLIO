@@ -46,7 +46,7 @@ export function TopNav({ active, onSelect }: Props) {
             whileTap={{ scale: 0.94 }}
             onClick={() => onSelect(item.id)}
             aria-current={isActive ? 'page' : undefined}
-            className="relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-full
+            className="relative flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full
                        text-xs font-medium transition-all duration-200
                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
             style={

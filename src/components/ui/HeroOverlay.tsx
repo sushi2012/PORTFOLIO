@@ -241,11 +241,15 @@ export function HeroOverlay() {
         initial={{ opacity: 0, y: 22 }}
         animate={{ opacity: 1, y: 0  }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-        className="pointer-events-auto flex items-end gap-4 sm:gap-8"
+        className="pointer-events-none flex items-end gap-2 sm:gap-8"
         style={{ maxWidth: 'min(900px, 94vw)', width: '100%', maxHeight: '52vh' }}
       >
-        {/* ── LEFT: anime character ─────────────────────────────────── */}
-        <div className="hidden sm:flex flex-col items-center flex-shrink-0" style={{ paddingBottom: 4 }}>
+        {/* ── LEFT: anime character (scaled down on phones) ─────────── */}
+        <div
+          className="flex flex-col items-center flex-shrink-0 -mr-10 sm:mr-0
+                     scale-[0.55] sm:scale-100 origin-bottom"
+          style={{ paddingBottom: 4 }}
+        >
           <AnimeCharacter />
         </div>
 
@@ -304,7 +308,7 @@ export function HeroOverlay() {
           </motion.div>
 
           <motion.p {...fadeUp(0.42)}
-            className="text-sm sm:text-base leading-relaxed mb-3 max-w-sm"
+            className="text-xs sm:text-base leading-relaxed mb-2 sm:mb-3 max-w-xs sm:max-w-sm"
             style={{ color: '#cbd5e1', filter: 'drop-shadow(0 1px 6px rgba(0,0,0,1))' }}>
             {heroInfo.bio[2]}
           </motion.p>

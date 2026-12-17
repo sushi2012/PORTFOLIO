@@ -4,7 +4,7 @@ import { generateSpritesheet } from '@/game/characters/CharacterSpritesheetGener
 import { HeroCharacter } from '@/game/characters/HeroCharacter'
 import { InputController } from '@/game/characters/InputController'
 import {
-  ISLAND_DEFS, OPEN_PAGE_EVENT, WALK_TO_EVENT,
+  ISLAND_DEFS, OPEN_PAGE_EVENT, WALK_TO_EVENT, layoutW,
   islCX, islSurface, islW,
   type IslandDef,
 } from '@/game/environments/IslandDefinitions'
@@ -20,6 +20,7 @@ export class GameScene extends Phaser.Scene {
   private hero!:         HeroCharacter
   private inputCtrl!:    InputController
   private platforms!:    Phaser.Physics.Arcade.StaticGroup
+  private heroCollider?: Phaser.Physics.Arcade.Collider
   private stateText!:    Phaser.GameObjects.Text
   private nearbyIsland:  IslandDef | null = null
   private walking        = false
@@ -29,7 +30,7 @@ export class GameScene extends Phaser.Scene {
   constructor() { super({ key: SCENE_KEYS.GAME }) }
 
   create(): void {
-    const W=this.scale.width, H=this.scale.height
+    const W = layoutW(this.scale.width), H = this.scale.height
     this.physics.world.setBounds(0,0,W,H)
     this.cameras.main.setBounds(0,0,W,H)
 
@@ -43,7 +44,7 @@ export class GameScene extends Phaser.Scene {
       islCX(f,W) - islW(f,W)*0.10,
       islSurface(f,W,H) - 44,
     )
-    this.physics.add.collider(
+    this.heroCollider = this.physics.add.collider(
       this.hero as unknown as Phaser.Physics.Arcade.Sprite,
       this.platforms,
     )
@@ -119,7 +120,7 @@ export class GameScene extends Phaser.Scene {
       return
     }
     const body=this.hero.body as Phaser.Physics.Arcade.Body
-    const W=this.scale.width, H=this.scale.height
+    const W=layoutW(this.scale.width), H=this.scale.height
 
     if (this.walking) {
       const dx=this.walkTargetX-this.hero.x
@@ -154,12 +155,44 @@ export class GameScene extends Phaser.Scene {
       `${this.hero.getState().padEnd(9)} x:${Math.round(this.hero.x).toString().padStart(5)} `+
       `gnd:${body.blocked.down?'✓':'✗'}`
     )
+
+    this.updateCamera(W)
   }
 
-  private handleResize(W:number,H:number): void {
+  // ── Camera ────────────────────────────────────────────────────────────────────
+  // The virtual world can be wider than the viewport (phones). Pan smoothly
+  // toward the hero and mirror the scroll on the other scenes' cameras so the
+  // environment, islands, signs and robot stay perfectly aligned with physics.
+  private updateCamera(worldW: number): void {
+    const cam = this.cameras.main
+    if (cam.width >= worldW) { cam.setScroll(0, 0); this.syncSceneCameras(0); return }
+
+    const maxScroll = worldW - cam.width
+    const target = Phaser.Math.Clamp(this.hero.x - cam.width / 2, 0, maxScroll)
+    const eased  = Phaser.Math.Linear(cam.scrollX, target, 0.14)
+    const scroll = Phaser.Math.Clamp(eased, 0, maxScroll)
+    cam.setScroll(scroll, 0)
+    this.syncSceneCameras(scroll)
+  }
+
+  private syncSceneCameras(scrollX: number): void {
+    for (const key of [SCENE_KEYS.ENVIRONMENT, SCENE_KEYS.ISLAND, SCENE_KEYS.ROBOT]) {
+      const s = this.scene.get(key)
+      s?.cameras.main.setScroll(scrollX, 0)
+    }
+  }
+
+  private handleResize(screenW:number, screenH:number): void {
+    const W = layoutW(screenW), H = screenH
+    this.physics.world.setBounds(0,0,W,H)
+    this.cameras.main.setBounds(0,0,W,H)
     this.platforms.clear(true,true)
     this.createPlatforms(W,H)
-    this.physics.add.collider(this.hero as unknown as Phaser.Physics.Arcade.Sprite,this.platforms)
+    this.heroCollider?.destroy()
+    this.heroCollider = this.physics.add.collider(
+      this.hero as unknown as Phaser.Physics.Arcade.Sprite, this.platforms)
+    // Keep the hero inside the (possibly changed) world bounds
+    this.hero.x = Phaser.Math.Clamp(this.hero.x, 24, W - 24)
   }
 
   shutdown(): void { this.inputCtrl?.destroy() }

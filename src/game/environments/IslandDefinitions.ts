@@ -65,6 +65,15 @@ export const ISLAND_DEFS: IslandDef[] = [
   },
 ]
 
+// ── Responsive world width ─────────────────────────────────────────────────────
+// On phones the viewport is far too narrow for four islands + signboards.
+// Layout every scene against a virtual world width of at least MIN_WORLD_W;
+// narrower viewports simply pan the camera horizontally as the hero walks.
+export const MIN_WORLD_W = 1024
+
+export const layoutW = (screenW: number): number =>
+  Math.max(Math.round(screenW), MIN_WORLD_W)
+
 // ── Runtime helpers ───────────────────────────────────────────────────────────
 export const islCX      = (i: IslandDef, W: number) => i.xFrac      * W
 export const islCY      = (i: IslandDef, H: number) => i.yFrac      * H

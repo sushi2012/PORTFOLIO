@@ -7,6 +7,7 @@ import { HeroOverlay } from '@/components/ui/HeroOverlay'
 import { HireMeModal } from '@/components/ui/HireMeModal'
 import { ContactPanel } from '@/components/ui/PortfolioPanels'
 import { TopNav } from '@/components/ui/TopNav'
+import { TouchControls } from '@/components/ui/TouchControls'
 import { AboutPage } from '@/components/ui/pages/AboutPage'
 import { ProjectsPage } from '@/components/ui/pages/ProjectsPage'
 import { SkillsXPPage } from '@/components/ui/pages/SkillsXPPage'
@@ -112,7 +113,8 @@ export default function App() {
 
         {/* ── Nav bar ───────────────────────────────────────────────── */}
         <header
-          className="absolute top-0 left-0 right-0 z-40 flex items-center px-5 py-3 gap-4"
+          className="absolute top-0 left-0 right-0 z-40 flex items-center
+                     px-3 sm:px-5 py-2 sm:py-3 gap-2 sm:gap-4"
           style={{
             background: 'rgba(6,3,18,0.78)',
             backdropFilter: 'blur(14px)',
@@ -153,7 +155,7 @@ export default function App() {
 
           {/* ── CENTER: nav pill ────────────────────────────────────── */}
           <div className="flex-1 flex justify-center min-w-0">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto no-scrollbar max-w-full">
               <TopNav active={navActive} onSelect={handleNavSelect} />
             </div>
           </div>
@@ -197,7 +199,7 @@ export default function App() {
               title="Profile photo"
             >
               <div
-                className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden flex items-center justify-center
                            text-xl select-none cursor-pointer"
                 style={{
                   background: 'linear-gradient(135deg,#2e1065,#4c1d95,#7c3aed)',
@@ -241,8 +243,9 @@ export default function App() {
           )}
         </AnimatePresence>
 
-        {/* ── Control hint ────────────────────────────────────────────── */}
+        {/* ── Control hint + touch controls ──────────────────────────── */}
         {!activePage && <ControlHint />}
+        <TouchControls visible={!activePage && !showHire} />
       </div>
 
       {/* ── Full-viewport page overlay — slides up from bottom ─────────── */}
@@ -263,7 +266,7 @@ export default function App() {
           >
             {/* ── SAME NAV BAR on all pages ─────────────────────────── */}
             <header
-              className="flex-shrink-0 flex items-center px-5 py-3 gap-4"
+              className="flex-shrink-0 flex items-center px-3 sm:px-5 py-2 sm:py-3 gap-2 sm:gap-4"
               style={{ borderBottom: '1px solid rgba(124,58,237,0.22)' }}
             >
               {/* Left: logo */}
@@ -287,7 +290,7 @@ export default function App() {
               </motion.button>
 
               {/* Center: nav (centered on pages) */}
-              <div className="flex-1 flex justify-center min-w-0 overflow-x-auto">
+              <div className="flex-1 flex justify-center min-w-0 overflow-x-auto no-scrollbar">
                 <TopNav active={navActive} onSelect={handleNavSelect} />
               </div>
 
@@ -609,23 +612,35 @@ function PageNavBtn({ target, direction, onClick }: {
 // ── ControlHint ───────────────────────────────────────────────────────────────
 function ControlHint() {
   const [show, setShow] = useState(true)
+  const [isTouch, setIsTouch] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(pointer: coarse)')
+    const apply = () => setIsTouch(mq.matches)
+    apply()
+    mq.addEventListener?.('change', apply)
+    return () => mq.removeEventListener?.('change', apply)
+  }, [])
+
   useEffect(() => {
     const t = setTimeout(() => setShow(false), 10000)
-    const on = () => setShow(true)
+    const on = () => { if (!isTouch) setShow(true) }
     window.addEventListener('keydown', on)
-    window.addEventListener('mousemove', on)
+    if (!isTouch) window.addEventListener('mousemove', on)
     return () => {
       clearTimeout(t)
       window.removeEventListener('keydown', on)
       window.removeEventListener('mousemove', on)
     }
-  }, [])
+  }, [isTouch])
+
   return (
     <AnimatePresence>
       {show && (
         <motion.div
           initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }}
-          className="absolute bottom-3 right-4 z-20 pointer-events-none"
+          className="absolute right-4 z-20 pointer-events-none"
+          style={{ bottom: isTouch ? 'calc(7rem + env(safe-area-inset-bottom, 0px))' : '0.75rem' }}
         >
           <div
             className="flex items-center gap-2 px-4 py-2 rounded-full text-[10px] font-mono"
@@ -637,11 +652,23 @@ function ControlHint() {
               color: '#6d28d9',
             }}
           >
-            <span>← → Move</span>
-            <span style={{ color: '#3b0764' }}>·</span>
-            <span>↑ Jump</span>
-            <span style={{ color: '#3b0764' }}>·</span>
-            <span>E / Click Island</span>
+            {isTouch ? (
+              <>
+                <span>◀ ▶ Move</span>
+                <span style={{ color: '#3b0764' }}>·</span>
+                <span>▲ Jump</span>
+                <span style={{ color: '#3b0764' }}>·</span>
+                <span>Tap Sign / ✦ Explore</span>
+              </>
+            ) : (
+              <>
+                <span>← → Move</span>
+                <span style={{ color: '#3b0764' }}>·</span>
+                <span>↑ Jump</span>
+                <span style={{ color: '#3b0764' }}>·</span>
+                <span>E / Click Island</span>
+              </>
+            )}
           </div>
         </motion.div>
       )}
