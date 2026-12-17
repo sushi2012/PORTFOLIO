@@ -42,10 +42,9 @@ function routeId(id: string): PageId | null {
 export default function App() {
   const [activePage, setActivePage] = useState<PageId | null>(null)
   const [showHire,   setShowHire]   = useState(false)
-  // Show the hero overlay by default; hide once user opens a page
   const [showHero,   setShowHero]   = useState(true)
 
-  // Island open events from Phaser (E key or signboard click)
+  // Island open events from Phaser
   useEffect(() => {
     function onOpen(e: Event) {
       const { id } = (e as CustomEvent<{ id: string }>).detail
@@ -57,13 +56,13 @@ export default function App() {
     return () => window.removeEventListener(OPEN_PAGE_EVENT, onOpen)
   }, [])
 
-  // Disable Phaser keyboard when any overlay is open so form fields work
+  // Disable Phaser keyboard when any overlay is open
   useEffect(() => {
     const overlayOpen = !!activePage || showHire
     window.dispatchEvent(new Event(overlayOpen ? KB_DISABLE_EVENT : KB_ENABLE_EVENT))
   }, [activePage, showHire])
 
-  // Escape closes everything, restores hero overlay
+  // Escape closes everything
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'Escape') return
@@ -96,13 +95,13 @@ export default function App() {
     <>
       <style>{FANTASY_GLOW_KEYFRAME}</style>
 
-      {/* ── Root: full-screen, no flex column — game fills everything ── */}
+      {/* ── Root: full-screen, game fills everything ────────────────────── */}
       <div className="relative w-full h-full overflow-hidden bg-[#04020e]">
 
-        {/* ── Phaser game canvas — absolute, full screen ─────────────── */}
+        {/* ── Phaser game canvas ───────────────────────────────────────── */}
         <GameCanvas className="absolute inset-0 z-0" />
 
-        {/* ── Radial vignette — darkens edges, keeps centre bright ────── */}
+        {/* ── Radial vignette ─────────────────────────────────────────── */}
         <div
           className="absolute inset-0 z-[1] pointer-events-none"
           style={{
@@ -110,9 +109,10 @@ export default function App() {
           }}
         />
 
-        {/* ── Nav bar ───────────────────────────────────────────────── */}
+        {/* ── Nav bar ─────────────────────────────────────────────────── */}
         <header
-          className="absolute top-0 left-0 right-0 z-40 flex items-center px-5 py-3 gap-4"
+          className="absolute top-0 left-0 right-0 z-40 flex items-center
+                     px-3 sm:px-5 py-2 sm:py-3 gap-2 sm:gap-4"
           style={{
             background: 'rgba(6,3,18,0.78)',
             backdropFilter: 'blur(14px)',
@@ -120,26 +120,26 @@ export default function App() {
             borderBottom: '1px solid rgba(124,58,237,0.18)',
           }}
         >
-          {/* ── LEFT: star icon + name ──────────────────────────────── */}
+          {/* LEFT: logo + name */}
           <motion.button
             initial={{ opacity: 0, x: -16 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.3, duration: 0.4, ease: 'easeOut' }}
             onClick={() => handleNavSelect('home')}
-            className="flex items-center gap-2 flex-shrink-0 group"
+            className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 group"
             style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
           >
             <div
-              className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center flex-shrink-0"
               style={{
                 background: 'linear-gradient(135deg,#4c1d95,#7c3aed)',
                 boxShadow: '0 0 12px rgba(124,58,237,0.55)',
               }}
             >
-              <Sparkles className="w-4 h-4 text-white" />
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
             </div>
             <span
-              className="text-base font-extrabold tracking-tight hidden sm:inline"
+              className="text-sm sm:text-base font-extrabold tracking-tight hidden sm:inline"
               style={{
                 background: 'linear-gradient(90deg,#f1f5f9,#c4b5fd)',
                 WebkitBackgroundClip: 'text',
@@ -151,16 +151,14 @@ export default function App() {
             </span>
           </motion.button>
 
-          {/* ── CENTER: nav pill ────────────────────────────────────── */}
-          <div className="flex-1 flex justify-center min-w-0">
-            <div className="overflow-x-auto">
-              <TopNav active={navActive} onSelect={handleNavSelect} />
-            </div>
+          {/* CENTER: nav pill — scrollable on tiny screens, no visible scrollbar */}
+          <div className="flex-1 flex justify-center min-w-0 overflow-x-auto no-scrollbar">
+            <TopNav active={navActive} onSelect={handleNavSelect} />
           </div>
 
-          {/* ── RIGHT: "Let's Connect" button + photo circle ────────── */}
-          <div className="flex items-center gap-3 flex-shrink-0">
-            {/* Let's Connect / Hire Me button */}
+          {/* RIGHT: Let's Connect + photo */}
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            {/* Let's Connect button — hidden on mobile, shown sm+ */}
             <motion.button
               initial={{ opacity: 0, x: 16 }}
               animate={{ opacity: 1, x: 0 }}
@@ -168,7 +166,7 @@ export default function App() {
               whileHover={{ scale: 1.04, y: -1 }}
               whileTap={{ scale: 0.96 }}
               onClick={() => setShowHire(true)}
-              className="relative flex items-center gap-2 px-4 py-2 rounded-full
+              className="relative items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full
                          text-xs font-semibold overflow-hidden hidden sm:flex"
               style={{
                 background: 'linear-gradient(135deg,#6d28d9,#a855f7)',
@@ -177,7 +175,6 @@ export default function App() {
                 boxShadow: '0 0 16px rgba(124,58,237,0.40)',
               }}
             >
-              {/* Shimmer */}
               <div className="absolute inset-0 pointer-events-none"
                 style={{
                   background: 'linear-gradient(90deg,transparent,rgba(255,255,255,0.20),transparent)',
@@ -188,7 +185,7 @@ export default function App() {
               <Sparkles className="w-3.5 h-3.5 relative" />
             </motion.button>
 
-            {/* ── Photo circle — replace emoji with your real photo ─── */}
+            {/* Photo circle — tappable on mobile to open About */}
             <motion.div
               initial={{ opacity: 0, scale: 0.7 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -197,8 +194,8 @@ export default function App() {
               title="Profile photo"
             >
               <div
-                className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center
-                           text-xl select-none cursor-pointer"
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden
+                           flex items-center justify-center select-none cursor-pointer"
                 style={{
                   background: 'linear-gradient(135deg,#2e1065,#4c1d95,#7c3aed)',
                   border: '2px solid rgba(167,85,247,0.70)',
@@ -209,10 +206,9 @@ export default function App() {
               >
                 <img src="/photo.jpg" alt="Profile" className="w-full aspect-[9/16] object-cover" />
               </div>
-              {/* Online indicator dot */}
               {heroInfo.available && (
                 <span
-                  className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400"
+                  className="absolute bottom-0 right-0 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400"
                   style={{
                     border: '1.5px solid #04020e',
                     boxShadow: '0 0 6px rgba(52,211,153,0.8)',
@@ -221,10 +217,28 @@ export default function App() {
                 />
               )}
             </motion.div>
+
+            {/* Mobile "Connect" icon button — only on xs, hidden sm+ */}
+            <motion.button
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.5, duration: 0.4, ease: 'easeOut' }}
+              whileTap={{ scale: 0.92 }}
+              onClick={() => setShowHire(true)}
+              className="w-8 h-8 rounded-full flex items-center justify-center sm:hidden flex-shrink-0"
+              style={{
+                background: 'linear-gradient(135deg,#6d28d9,#a855f7)',
+                border: '1px solid rgba(192,132,252,0.55)',
+                color: '#fff',
+              }}
+              aria-label="Connect"
+            >
+              <Mail className="w-3.5 h-3.5" />
+            </motion.button>
           </div>
         </header>
 
-        {/* ── Hero overlay — left side, on top of game ───────────────── */}
+        {/* ── Hero overlay ─────────────────────────────────────────────── */}
         <AnimatePresence>
           {showHero && !activePage && (
             <motion.div
@@ -234,18 +248,18 @@ export default function App() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.35 }}
               className="absolute inset-0 z-10"
-              style={{ top: 56 }}   // below nav bar
+              style={{ top: 48 }}
             >
-              <HeroOverlay />
+              <HeroOverlay onConnect={() => setShowHire(true)} />
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* ── Control hint ────────────────────────────────────────────── */}
+        {/* ── Control hint (desktop only) ──────────────────────────────── */}
         {!activePage && <ControlHint />}
       </div>
 
-      {/* ── Full-viewport page overlay — slides up from bottom ─────────── */}
+      {/* ── Full-viewport page overlay ───────────────────────────────────── */}
       <AnimatePresence mode="wait">
         {activePage && (
           <motion.div
@@ -261,42 +275,48 @@ export default function App() {
               WebkitBackdropFilter: 'blur(20px)',
             }}
           >
-            {/* ── SAME NAV BAR on all pages ─────────────────────────── */}
+            {/* ── NAV BAR ─────────────────────────────────────────────── */}
             <header
-              className="flex-shrink-0 flex items-center px-5 py-3 gap-4"
+              className="flex-shrink-0 flex items-center
+                         px-3 sm:px-5 py-2 sm:py-3 gap-2 sm:gap-4"
               style={{ borderBottom: '1px solid rgba(124,58,237,0.22)' }}
             >
-              {/* Left: logo */}
+              {/* Logo */}
               <motion.button
                 whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}
                 onClick={() => { setActivePage(null); setShowHero(true) }}
-                className="flex items-center gap-2 flex-shrink-0"
+                className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0"
                 style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
               >
-                <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-                  style={{ background: 'linear-gradient(135deg,#4c1d95,#7c3aed)', boxShadow: '0 0 12px rgba(124,58,237,0.55)' }}>
-                  <Sparkles className="w-4 h-4 text-white" />
+                <div
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center flex-shrink-0"
+                  style={{ background: 'linear-gradient(135deg,#4c1d95,#7c3aed)', boxShadow: '0 0 12px rgba(124,58,237,0.55)' }}
+                >
+                  <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
                 </div>
-                <span className="text-base font-extrabold tracking-tight hidden sm:inline"
+                <span
+                  className="text-sm sm:text-base font-extrabold tracking-tight hidden sm:inline"
                   style={{
                     background: 'linear-gradient(90deg,#f1f5f9,#c4b5fd)',
                     WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-                  }}>
+                  }}
+                >
                   {heroInfo.name.split(' ')[0]}
                 </span>
               </motion.button>
 
-              {/* Center: nav (centered on pages) */}
-              <div className="flex-1 flex justify-center min-w-0 overflow-x-auto">
+              {/* Nav — horizontally scrollable, no scrollbar */}
+              <div className="flex-1 flex justify-center min-w-0 overflow-x-auto no-scrollbar">
                 <TopNav active={navActive} onSelect={handleNavSelect} />
               </div>
 
-              {/* Right: Let's Connect + photo + close */}
+              {/* Right: Connect + Photo + Close */}
               <div className="flex items-center gap-2 flex-shrink-0">
+                {/* Connect button — hidden below md */}
                 <motion.button
                   whileHover={{ scale: 1.04, y: -1 }} whileTap={{ scale: 0.96 }}
                   onClick={() => setShowHire(true)}
-                  className="relative flex items-center gap-2 px-4 py-2 rounded-full
+                  className="relative items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full
                              text-xs font-semibold overflow-hidden hidden md:flex"
                   style={{
                     background: 'linear-gradient(135deg,#6d28d9,#a855f7)',
@@ -314,11 +334,11 @@ export default function App() {
                   <Sparkles className="w-3.5 h-3.5 relative" />
                 </motion.button>
 
-                {/* Photo circle */}
+                {/* Photo */}
                 <div className="relative flex-shrink-0">
                   <div
-                    className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center
-                               text-lg select-none cursor-pointer"
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden
+                               flex items-center justify-center select-none cursor-pointer"
                     style={{
                       background: 'linear-gradient(135deg,#2e1065,#4c1d95,#7c3aed)',
                       border: '2px solid rgba(167,85,247,0.70)',
@@ -335,11 +355,11 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Close / back to home */}
+                {/* Close */}
                 <motion.button
                   whileHover={{ scale: 1.10 }} whileTap={{ scale: 0.9 }}
                   onClick={() => { setActivePage(null); setShowHero(true) }}
-                  className="w-9 h-9 rounded-full flex items-center justify-center ml-1"
+                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center ml-1"
                   style={{
                     background: 'rgba(76,29,149,0.35)',
                     border: '1px solid rgba(124,58,237,0.45)',
@@ -352,17 +372,17 @@ export default function App() {
               </div>
             </header>
 
-            {/* ── Scrollable content ────────────────────────────────────── */}
+            {/* ── Scrollable content ───────────────────────────────────── */}
             <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0">
-              <div className="max-w-5xl mx-auto px-6 sm:px-10 lg:px-16 py-6 sm:py-8 h-full flex flex-col">
+              <div className="max-w-5xl mx-auto px-4 sm:px-8 lg:px-16 py-5 sm:py-8 h-full flex flex-col">
                 <PageContent page={activePage} />
               </div>
             </div>
 
-            {/* ── Bottom prev / next ────────────────────────────────────── */}
+            {/* ── Prev / Next navigation ───────────────────────────────── */}
             <div
               className="flex-shrink-0 flex items-center justify-between
-                         px-6 sm:px-10 py-4"
+                         px-4 sm:px-8 py-3 sm:py-4"
               style={{ borderTop: '1px solid rgba(124,58,237,0.18)' }}
             >
               <PageNavBtn
@@ -378,15 +398,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* ── Contact modal ───────────────────────────────────────────────── */}
-      <AnimatePresence>
-        {activePage === 'contact' && (
-          /* Contact is handled inline inside PageContent, so nothing extra needed */
-          null
-        )}
-      </AnimatePresence>
-
-      {/* ── Hire Me modal ────────────────────────────────────────────────── */}
+      {/* ── Hire Me modal ─────────────────────────────────────────────────── */}
       <AnimatePresence>
         {showHire && (
           <motion.div
@@ -403,8 +415,8 @@ export default function App() {
   )
 }
 
+// ── PageContent ───────────────────────────────────────────────────────────────
 function PageContent({ page }: { page: PageId }) {
-  // flex-1 + h-full lets pages that opt in (like ProjectsPage) fill the viewport
   return (
     <div className="flex-1 flex flex-col min-h-0">
       {page === 'about'     && <AboutPage />}
@@ -415,7 +427,7 @@ function PageContent({ page }: { page: PageId }) {
   )
 }
 
-// ── ContactPageFull — full-page contact with email form ──────────────────────
+// ── ContactPageFull ───────────────────────────────────────────────────────────
 function ContactPageFull() {
   return (
     <div className="flex flex-col h-full" style={{ minHeight: '100%' }}>
@@ -425,7 +437,7 @@ function ContactPageFull() {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: 'easeOut' }}
-        className="flex-shrink-0 pb-5"
+        className="flex-shrink-0 pb-4 sm:pb-5"
       >
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full mb-3"
           style={{ background: 'rgba(76,29,149,0.35)', border: '1px solid rgba(124,58,237,0.5)', color: '#c4b5fd' }}>
@@ -433,7 +445,7 @@ function ContactPageFull() {
           <span className="text-xs font-semibold">Get In Touch</span>
         </div>
 
-        <h1 className="font-extrabold leading-none mb-2" style={{ fontSize: 'clamp(1.8rem,4vw,3rem)' }}>
+        <h1 className="font-extrabold leading-none mb-2" style={{ fontSize: 'clamp(1.6rem,4vw,3rem)' }}>
           <span style={{ color: '#f1f5f9' }}>Let&apos;s </span>
           <span style={{
             background: 'linear-gradient(90deg,#a855f7,#c084fc)',
@@ -442,19 +454,19 @@ function ContactPageFull() {
           <span style={{ color: '#fbbf24' }}> ✨</span>
         </h1>
 
-        <p className="text-sm" style={{ color: '#64748b' }}>
+        <p className="text-xs sm:text-sm" style={{ color: '#64748b' }}>
           Have a project in mind? I&apos;d love to hear from you.
         </p>
       </motion.div>
 
-      {/* Thin divider */}
-      <div className="flex-shrink-0 mb-6"
+      {/* Divider */}
+      <div className="flex-shrink-0 mb-4 sm:mb-6"
         style={{ height: 1, background: 'linear-gradient(90deg,rgba(124,58,237,0.45),rgba(167,85,247,0.2),transparent)' }} />
 
-      {/* Two-column body */}
-      <div className="flex gap-8 flex-1 min-h-0">
+      {/* Body: stacked on mobile, two-column on lg */}
+      <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 flex-1 min-h-0">
 
-        {/* LEFT — contact info cards */}
+        {/* LEFT — contact info cards (lg only) */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -470,79 +482,53 @@ function ContactPageFull() {
             </h3>
 
             {/* Email */}
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-                style={{ background: 'rgba(124,58,237,0.30)', border: '1px solid rgba(124,58,237,0.45)' }}>
-                <Mail className="w-3.5 h-3.5" style={{ color: '#a855f7' }} />
-              </div>
-              <div>
-                <p className="text-[10px] uppercase tracking-wider mb-0.5" style={{ color: '#4b5563' }}>Email</p>
-                <a href={`mailto:${heroInfo.email}`}
-                  className="text-xs font-medium transition-colors"
-                  style={{ color: '#c4b5fd' }}
-                  onMouseEnter={e => (e.currentTarget.style.color = '#a855f7')}
-                  onMouseLeave={e => (e.currentTarget.style.color = '#c4b5fd')}>
-                  {heroInfo.email}
-                </a>
-              </div>
-            </div>
+            <ContactInfoRow icon={<Mail className="w-3.5 h-3.5" style={{ color: '#a855f7' }} />} label="Email">
+              <a href={`mailto:${heroInfo.email}`}
+                className="text-xs font-medium transition-colors break-all"
+                style={{ color: '#c4b5fd' }}
+                onMouseEnter={e => (e.currentTarget.style.color = '#a855f7')}
+                onMouseLeave={e => (e.currentTarget.style.color = '#c4b5fd')}>
+                {heroInfo.email}
+              </a>
+            </ContactInfoRow>
 
             {/* Location */}
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-                style={{ background: 'rgba(124,58,237,0.30)', border: '1px solid rgba(124,58,237,0.45)' }}>
-                <MapPin className="w-3.5 h-3.5" style={{ color: '#a855f7' }} />
-              </div>
-              <div>
-                <p className="text-[10px] uppercase tracking-wider mb-0.5" style={{ color: '#4b5563' }}>Location</p>
-                <p className="text-xs font-medium" style={{ color: '#c4b5fd' }}>{heroInfo.location}</p>
-              </div>
-            </div>
-
-            
+            <ContactInfoRow icon={<MapPin className="w-3.5 h-3.5" style={{ color: '#a855f7' }} />} label="Location">
+              <p className="text-xs font-medium" style={{ color: '#c4b5fd' }}>{heroInfo.location}</p>
+            </ContactInfoRow>
 
             {/* GitHub */}
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-                style={{ background: 'rgba(124,58,237,0.30)', border: '1px solid rgba(124,58,237,0.45)' }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ color: '#a855f7' }}>
-                  <path d="M12 2C6.477 2 2 6.484 2 12.021c0 4.428 2.865 8.184 6.839 9.504.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.342-3.369-1.342-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.339-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.254-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.026 2.747-1.026.546 1.378.202 2.396.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.021C22 6.484 17.522 2 12 2z"/>
-                </svg>
-              </div>
-              <div>
-                <p className="text-[10px] uppercase tracking-wider mb-0.5" style={{ color: '#4b5563' }}>GitHub</p>
-                <a href={heroInfo.github} target="_blank" rel="noopener noreferrer"
-                  className="text-xs font-medium transition-colors"
-                  style={{ color: '#c4b5fd' }}
-                  onMouseEnter={e => (e.currentTarget.style.color = '#a855f7')}
-                  onMouseLeave={e => (e.currentTarget.style.color = '#c4b5fd')}>
-                  github.com/sushi2012
-                </a>
-              </div>
-            </div>
+            <ContactInfoRow icon={
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ color: '#a855f7' }}>
+                <path d="M12 2C6.477 2 2 6.484 2 12.021c0 4.428 2.865 8.184 6.839 9.504.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.342-3.369-1.342-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.339-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.254-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.026 2.747-1.026.546 1.378.202 2.396.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.021C22 6.484 17.522 2 12 2z"/>
+              </svg>
+            } label="GitHub">
+              <a href={heroInfo.github} target="_blank" rel="noopener noreferrer"
+                className="text-xs font-medium transition-colors"
+                style={{ color: '#c4b5fd' }}
+                onMouseEnter={e => (e.currentTarget.style.color = '#a855f7')}
+                onMouseLeave={e => (e.currentTarget.style.color = '#c4b5fd')}>
+                github.com/sushi2012
+              </a>
+            </ContactInfoRow>
 
             {/* LinkedIn */}
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-                style={{ background: 'rgba(14,43,94,0.50)', border: '1px solid rgba(56,189,248,0.45)' }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ color: '#38bdf8' }}>
-                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                </svg>
-              </div>
-              <div>
-                <p className="text-[10px] uppercase tracking-wider mb-0.5" style={{ color: '#4b5563' }}>LinkedIn</p>
-                <a href={heroInfo.linkedin} target="_blank" rel="noopener noreferrer"
-                  className="text-xs font-medium transition-colors"
-                  style={{ color: '#bae6fd' }}
-                  onMouseEnter={e => (e.currentTarget.style.color = '#38bdf8')}
-                  onMouseLeave={e => (e.currentTarget.style.color = '#bae6fd')}>
-                  Sushree Satapathy
-                </a>
-              </div>
-            </div>
+            <ContactInfoRow icon={
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ color: '#38bdf8' }}>
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+              </svg>
+            } label="LinkedIn">
+              <a href={heroInfo.linkedin} target="_blank" rel="noopener noreferrer"
+                className="text-xs font-medium transition-colors"
+                style={{ color: '#bae6fd' }}
+                onMouseEnter={e => (e.currentTarget.style.color = '#38bdf8')}
+                onMouseLeave={e => (e.currentTarget.style.color = '#bae6fd')}>
+                Sushree Satapathy
+              </a>
+            </ContactInfoRow>
           </div>
 
-          {/* "How it works" card */}
+          {/* How it works */}
           <div className="rounded-2xl p-5"
             style={{ background: 'rgba(76,29,149,0.10)', border: '1px solid rgba(124,58,237,0.20)' }}>
             <h3 className="text-xs font-bold uppercase tracking-widest mb-3" style={{ color: '#7c3aed' }}>
@@ -553,7 +539,7 @@ function ContactPageFull() {
                 'Fill in your name & email',
                 'Write your message or opportunity',
                 'Hit Send — arrives in my inbox instantly',
-                'I\'ll reply within 24 hours',
+                "I'll reply within 24 hours",
               ].map((step, i) => (
                 <li key={i} className="flex items-start gap-2.5 text-xs" style={{ color: '#94a3b8' }}>
                   <span className="flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center
@@ -568,31 +554,50 @@ function ContactPageFull() {
           </div>
         </motion.div>
 
-        {/* RIGHT — email form */}
+        {/* RIGHT — email form (full width on mobile) */}
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2, duration: 0.45, ease: 'easeOut' }}
-          className="flex-1 min-w-0"
+          className="flex-1 min-w-0 w-full"
         >
           <ContactPanel />
         </motion.div>
       </div>
     </div>
   )
-}  
+}
+
+// ── ContactInfoRow ─────────────────────────────────────────────────────────────
+function ContactInfoRow({
+  icon, label, children,
+}: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-3">
+      <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+        style={{ background: 'rgba(124,58,237,0.30)', border: '1px solid rgba(124,58,237,0.45)' }}>
+        {icon}
+      </div>
+      <div className="min-w-0">
+        <p className="text-[10px] uppercase tracking-wider mb-0.5" style={{ color: '#4b5563' }}>{label}</p>
+        {children}
+      </div>
+    </div>
+  )
+}
 
 // ── PageNavBtn ────────────────────────────────────────────────────────────────
 function PageNavBtn({ target, direction, onClick }: {
   target: PageId | null; direction: 'prev' | 'next'; onClick: () => void
 }) {
-  if (!target) return <div className="w-28" />
+  if (!target) return <div className="w-10 sm:w-28" />
   return (
     <motion.button
       whileHover={{ scale: 1.04, x: direction === 'prev' ? -2 : 2 }}
       whileTap={{ scale: 0.96 }}
       onClick={onClick}
-      className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium"
+      className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2
+                 rounded-xl text-xs font-medium"
       style={{
         background: 'rgba(76,29,149,0.28)',
         border: '1px solid rgba(124,58,237,0.38)',
@@ -600,16 +605,23 @@ function PageNavBtn({ target, direction, onClick }: {
       }}
     >
       {direction === 'prev' && <ArrowLeft className="w-3.5 h-3.5" />}
-      <span className="hidden sm:inline max-w-[100px] truncate">{PAGE_LABELS[target]}</span>
+      <span className="hidden sm:inline max-w-[90px] truncate">{PAGE_LABELS[target]}</span>
       {direction === 'next' && <ArrowRight className="w-3.5 h-3.5" />}
     </motion.button>
   )
 }
 
 // ── ControlHint ───────────────────────────────────────────────────────────────
+// Desktop only — hidden on touch/coarse-pointer devices
 function ControlHint() {
   const [show, setShow] = useState(true)
+
   useEffect(() => {
+    // Don't show on touch devices
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      setShow(false)
+      return
+    }
     const t = setTimeout(() => setShow(false), 10000)
     const on = () => setShow(true)
     window.addEventListener('keydown', on)
@@ -620,6 +632,7 @@ function ControlHint() {
       window.removeEventListener('mousemove', on)
     }
   }, [])
+
   return (
     <AnimatePresence>
       {show && (
@@ -628,7 +641,7 @@ function ControlHint() {
           className="absolute bottom-3 right-4 z-20 pointer-events-none"
         >
           <div
-            className="flex items-center gap-2 px-4 py-2 rounded-full text-[10px] font-mono"
+            className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full text-[10px] font-mono"
             style={{
               background: 'rgba(4,2,14,0.82)',
               backdropFilter: 'blur(8px)',

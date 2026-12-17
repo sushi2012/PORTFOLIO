@@ -90,9 +90,12 @@ export class IslandScene extends Phaser.Scene {
 
   private drawRunes(): void {
     const g=this.runeGfx; g.clear()
+    const isMobile = this.scale.width < 640
     for (const rn of this.runes) {
       const pulse=0.4+Math.sin(this.elapsed*0.001*rn.sp+rn.ph)*0.42
+      // On mobile: skip the large outer ground-rune rings to reduce glitter
       if (rn.r>15) {
+        if (isMobile) continue    // skip large rune rings entirely on phones
         g.lineStyle(1.5,rn.col,0.24*pulse); g.strokeCircle(rn.x,rn.y,rn.r)
         g.lineStyle(1,  rn.col,0.12*pulse); g.strokeCircle(rn.x,rn.y,rn.r*0.68)
         const cr=rn.r*0.46
@@ -105,7 +108,10 @@ export class IslandScene extends Phaser.Scene {
         g.lineTo(rn.x,rn.y+cr*0.66); g.lineTo(rn.x-cr*0.46,rn.y)
         g.closePath(); g.strokePath()
       } else {
-        g.fillStyle(rn.col,0.10*pulse*3); g.fillCircle(rn.x,rn.y,rn.r*2.5)
+        // Small orbs: reduce outer glow halo on mobile
+        if (!isMobile) {
+          g.fillStyle(rn.col,0.10*pulse*3); g.fillCircle(rn.x,rn.y,rn.r*2.5)
+        }
         g.fillStyle(rn.col,0.36*pulse);   g.fillCircle(rn.x,rn.y,rn.r)
         g.fillStyle(0xffffff,0.48*pulse); g.fillCircle(rn.x-rn.r*0.30,rn.y-rn.r*0.30,rn.r*0.30)
       }

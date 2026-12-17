@@ -29,6 +29,8 @@ export function PanelWrap({
         background: 'linear-gradient(160deg,rgba(15,10,30,0.95) 0%,rgba(22,12,45,0.93) 100%)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
+        /* On mobile let the wrapper fill its parent's full width regardless of maxW */
+        maxWidth: '100%',
       }}
     >
       <FantasyBorder radius={16} glowColor="#7c3aed" ornamentColor="#fbbf24" animated />

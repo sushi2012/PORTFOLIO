@@ -20,31 +20,104 @@
   padding: 0;
 }
 
-html,
-body,
-#root {
-  width: 100%;
+html {
+  /* Use dynamic viewport height so the game fills the visible area
+     even when the browser chrome (address bar) is shown/hidden.
+     dvh is widely supported on modern mobile; falls back to svh then 100%. */
+  height: -webkit-fill-available;
   height: 100%;
-  overflow: hidden;
+}
+
+body {
+  width: 100%;
+  /* Fill the viewport but allow the game container to handle its own height */
+  min-height: 100%;
+  min-height: -webkit-fill-available;
+  /* Prevent rubber-band / over-scroll on iOS that would expose the page bg */
+  overscroll-behavior: none;
   background: var(--fantasy-dark);
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Prevent text-size inflation on iOS landscape */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
-/* Phaser canvas fills its container */
+#root {
+  width: 100%;
+  height: 100%;
+  /* Use svh (smallest viewport height) so the game canvas never hides
+     under a mobile browser chrome bar */
+  height: 100svh;
+  overflow: hidden;
+  background: var(--fantasy-dark);
+  /* Keep touch events from triggering browser pan/zoom on the canvas */
+  touch-action: pan-x pan-y;
+}
+
+/* Phaser canvas fills its container; prevent browser touch gestures
+   on the canvas itself (panning/pinch-zoom would fight the game) */
 canvas {
   display: block;
+  touch-action: none;
+  /* Prevent callout / selection on long-press (iOS) */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
-/* Custom scrollbar for any overlay panels */
+/* ── Overlay panel scrollbar ───────────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 4px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(124, 58, 237, 0.1);
+  background: rgba(124, 58, 237, 0.08);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(168, 85, 247, 0.6);
+  background: rgba(168, 85, 247, 0.55);
   border-radius: 3px;
+}
+
+/* ── Hide scrollbar but keep scrollability (nav pill, page content) ───── */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Safe-area padding helpers (iPhone notch / home-bar) ──────────────── */
+.safe-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.safe-pt {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* ── Shared keyframe animations referenced by multiple components ─────── */
+@keyframes floatUp {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-6px); }
+}
+
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1);    opacity: 1; }
+  50%       { transform: scale(1.25); opacity: 0.75; }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@keyframes dialogueCursor {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+@keyframes fantasyGlow {
+  0%, 100% { opacity: 0.55; }
+  50%       { opacity: 1; }
 }

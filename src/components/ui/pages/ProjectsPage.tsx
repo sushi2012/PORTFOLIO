@@ -210,7 +210,7 @@ export function ProjectsPage() {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.40, ease: 'easeOut' }}
-        className="flex-shrink-0 pb-5"
+        className="flex-shrink-0 pb-4 sm:pb-5"
       >
         <div
           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full mb-3"
@@ -225,7 +225,7 @@ export function ProjectsPage() {
         </div>
 
         <h1 className="font-extrabold leading-none mb-2"
-          style={{ fontSize: 'clamp(2rem, 4.5vw, 3.2rem)' }}>
+          style={{ fontSize: 'clamp(1.6rem, 4.5vw, 3.2rem)' }}>
           <span style={{ color: '#f1f5f9' }}>Proj</span>
           <span style={{
             background: 'linear-gradient(90deg,#a855f7,#c084fc)',
@@ -251,8 +251,9 @@ export function ProjectsPage() {
       />
 
       {/* Single row — all 4 projects side by side, natural height, equal gaps */}
-      <div className="flex-1 min-h-0 flex flex-col justify-start pb-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="flex-1 min-h-0 flex flex-col justify-start pb-4 sm:pb-6">
+        {/* 1 col on xs/sm, 2 col on md, 4 col on lg */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {projects.map((proj, i) => (
             <ProjectCard key={proj.id} proj={proj} index={i} />
           ))}

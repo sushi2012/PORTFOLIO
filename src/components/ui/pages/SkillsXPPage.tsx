@@ -6,52 +6,52 @@ import { skillCategories, experience } from '@/data/portfolio'
 
 export function SkillsXPPage() {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6 sm:gap-8">
 
-      {/* ── Page heading ─────────────────────────────────────────────────── */}
+      {/* Page heading */}
       <div>
-        <h2 className="text-2xl sm:text-3xl font-bold mb-2" style={{ color: '#fde68a' }}>
-          Skills & Experience
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold mb-1 sm:mb-2" style={{ color: '#fde68a' }}>
+          Skills &amp; Experience
         </h2>
-        <p className="text-sm" style={{ color: '#6b7280' }}>
+        <p className="text-xs sm:text-sm" style={{ color: '#6b7280' }}>
           Technologies mastered · battles won
         </p>
       </div>
 
-      {/* ── Two-column content ───────────────────────────────────────────── */}
-      <div className="grid lg:grid-cols-2 gap-8">
+      {/* Two-column layout: stacks on mobile */}
+      <div className="grid lg:grid-cols-2 gap-6 sm:gap-8">
 
-        {/* ── SKILLS ────────────────────────────────────────────────────── */}
+        {/* SKILLS */}
         <div>
           <motion.h2 {...rise(0)}
-            className="text-xs font-bold uppercase tracking-widest mb-4 flex items-center gap-2"
+            className="text-xs font-bold uppercase tracking-widest mb-3 sm:mb-4 flex items-center gap-2"
             style={{ color: '#7c3aed' }}
           >
             <span className="text-base">⚡</span> Skill Tree
           </motion.h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5">
+          {/* On mobile: single col; sm: two col; lg: back to single (inside a lg grid col) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-5">
             {skillCategories.map((cat, ci) => (
               <motion.div
                 key={cat.category}
                 initial={{ opacity: 0, x: -18 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.1 + ci * 0.08, duration: 0.4, ease: 'easeOut' }}
-                className="rounded-2xl p-4"
+                className="rounded-2xl p-3 sm:p-4"
                 style={{
                   background: 'rgba(76,29,149,0.18)',
                   border: '1px solid rgba(124,58,237,0.28)',
                 }}
               >
-                {/* Category header */}
-                <div className="flex items-center gap-2 mb-3">
+                <div className="flex items-center gap-2 mb-2 sm:mb-3">
                   <span className="text-lg">{cat.icon}</span>
                   <span className="text-xs font-bold" style={{ color: '#fde68a' }}>
                     {cat.category}
                   </span>
                 </div>
 
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1.5 sm:gap-2">
                   {cat.skills.map((sk, si) => (
                     <motion.div
                       key={sk.name}
@@ -74,10 +74,10 @@ export function SkillsXPPage() {
           </div>
         </div>
 
-        {/* ── EXPERIENCE ─────────────────────────────────────────────────── */}
+        {/* EXPERIENCE */}
         <div>
           <motion.h2 {...rise(0.05)}
-            className="text-xs font-bold uppercase tracking-widest mb-4 flex items-center gap-2"
+            className="text-xs font-bold uppercase tracking-widest mb-3 sm:mb-4 flex items-center gap-2"
             style={{ color: '#7c3aed' }}
           >
             <span className="text-base">📜</span> Adventure Log
@@ -85,9 +85,9 @@ export function SkillsXPPage() {
 
           {/* Timeline */}
           <div className="relative">
-            {/* Vertical line */}
+            {/* Vertical line — left-4 on mobile, left-5 on sm+ */}
             <div
-              className="absolute left-5 top-2 bottom-2 w-px"
+              className="absolute left-4 sm:left-5 top-2 bottom-2 w-px"
               style={{ background: 'linear-gradient(to bottom,#7c3aed,rgba(76,29,149,0))' }}
             />
 
@@ -98,11 +98,11 @@ export function SkillsXPPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.15 + i * 0.1, duration: 0.4, ease: 'easeOut' }}
-                  className="relative flex gap-4"
+                  className="relative flex gap-3 sm:gap-4"
                 >
                   {/* Timeline dot */}
                   <div
-                    className="relative z-10 flex-shrink-0 w-10 h-10 rounded-full
+                    className="relative z-10 flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-full
                                flex items-center justify-center mt-1"
                     style={{
                       background: exp.current
@@ -112,17 +112,15 @@ export function SkillsXPPage() {
                       boxShadow: exp.current ? '0 0 14px #a855f766' : 'none',
                     }}
                   >
-                    <Briefcase className="w-4 h-4"
+                    <Briefcase className="w-3.5 h-3.5 sm:w-4 sm:h-4"
                       style={{ color: exp.current ? '#e9d5ff' : '#6d28d9' }} />
                   </div>
 
                   {/* Card */}
                   <div
-                    className="flex-1 rounded-2xl p-4 mb-3"
+                    className="flex-1 min-w-0 rounded-2xl p-3 sm:p-4 mb-3"
                     style={{
-                      background: exp.current
-                        ? 'rgba(76,29,149,0.28)'
-                        : 'rgba(30,27,46,0.5)',
+                      background: exp.current ? 'rgba(76,29,149,0.28)' : 'rgba(30,27,46,0.5)',
                       border: `1px solid ${exp.current
                         ? 'rgba(168,85,247,0.4)'
                         : 'rgba(76,29,149,0.25)'}`,
@@ -130,7 +128,7 @@ export function SkillsXPPage() {
                   >
                     {/* Role + badge */}
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="text-sm font-bold" style={{ color: '#fde68a' }}>
+                      <span className="text-xs sm:text-sm font-bold" style={{ color: '#fde68a' }}>
                         {exp.role}
                       </span>
                       {exp.current && (
@@ -148,7 +146,7 @@ export function SkillsXPPage() {
                     </div>
 
                     {/* Company + period */}
-                    <div className="flex items-center gap-2 mb-2.5">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-2">
                       <span className="text-xs font-medium" style={{ color: '#a855f7' }}>
                         {exp.company}
                       </span>
@@ -159,7 +157,7 @@ export function SkillsXPPage() {
                     </div>
 
                     {/* Bullets */}
-                    <ul className="flex flex-col gap-1.5">
+                    <ul className="flex flex-col gap-1 sm:gap-1.5">
                       {exp.bullets.map((b, bi) => (
                         <li key={bi} className="flex items-start gap-1.5">
                           <CheckCircle
@@ -180,15 +178,14 @@ export function SkillsXPPage() {
         </div>
       </div>
 
-      {/* ── Character guide ──────────────────────────────────────────────── */}
-      <motion.div {...rise(0.6)} className="flex justify-end pr-2">
+      {/* Character guide */}
+      <motion.div {...rise(0.6)} className="flex justify-end pr-1 sm:pr-2">
         <CharacterGuide page="skills-xp" side="right" />
       </motion.div>
     </div>
   )
 }
 
-// ── SkillPips ─────────────────────────────────────────────────────────────────
 function SkillPips({ level }: { level: number }) {
   return (
     <div className="flex gap-0.5">
@@ -207,7 +204,6 @@ function SkillPips({ level }: { level: number }) {
   )
 }
 
-// ── SkillBar ──────────────────────────────────────────────────────────────────
 function SkillBar({ level, delay }: { level: number; delay: number }) {
   return (
     <div

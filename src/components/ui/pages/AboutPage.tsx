@@ -6,17 +6,14 @@ import {
 import { rise } from '@/components/ui/motionHelpers'
 import { heroInfo } from '@/data/portfolio'
 
-// ── Replace with your actual Google Drive resume link ─────────────────────────
-const RESUME_URL   = 'https://docs.google.com/document/d/1SQOMunZA0vT99-JwNqewXEe_LgBoIDQ6/edit?usp=drive_link&ouid=115506447844201140606&rtpof=true&sd=true'
+const RESUME_URL = 'https://docs.google.com/document/d/1SQOMunZA0vT99-JwNqewXEe_LgBoIDQ6/edit?usp=drive_link&ouid=115506447844201140606&rtpof=true&sd=true'
 
-// ── Stat badges (bottom row, matching reference) ──────────────────────────────
 const STATS = [
-  { icon: <Star  className="w-4 h-4" style={{ color: '#fbbf24' }} />,  label: '2.5+ Years',     sub: 'Experience' },
-  { icon: <Cpu   className="w-4 h-4" style={{ color: '#a855f7' }} />,  label: 'AI & GenAI',     sub: 'Enthusiast' },
-  { icon: <Heart className="w-4 h-4" style={{ color: '#f472b6' }} />,  label: 'Builder &',      sub: 'Creator' },
+  { icon: <Star  className="w-4 h-4" style={{ color: '#fbbf24' }} />, label: '2.5+ Years',  sub: 'Experience' },
+  { icon: <Cpu   className="w-4 h-4" style={{ color: '#a855f7' }} />, label: 'AI & GenAI',  sub: 'Enthusiast' },
+  { icon: <Heart className="w-4 h-4" style={{ color: '#f472b6' }} />, label: 'Builder &',   sub: 'Creator' },
 ]
 
-// ── GitHub icon (Lucide doesn't have it; draw a simple SVG) ───────────────────
 function GitHubIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
@@ -25,7 +22,6 @@ function GitHubIcon({ size = 16 }: { size?: number }) {
   )
 }
 
-// ── LinkedIn icon ─────────────────────────────────────────────────────────────
 function LinkedInIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
@@ -34,13 +30,12 @@ function LinkedInIcon({ size = 16 }: { size?: number }) {
   )
 }
 
-// ── AboutPage ─────────────────────────────────────────────────────────────────
 export function AboutPage() {
   return (
-    <div className="flex flex-col h-full" style={{ minHeight: '100%' }}>
+    <div className="flex flex-col">
 
-      {/* ── "About Me" badge ──────────────────────────────────────────────── */}
-      <motion.div {...rise(0)} className="flex-shrink-0 mb-5">
+      {/* "About Me" badge */}
+      <motion.div {...rise(0)} className="flex-shrink-0 mb-4 sm:mb-5">
         <div
           className="inline-flex items-center gap-2 px-3 py-1 rounded-full"
           style={{
@@ -54,98 +49,170 @@ export function AboutPage() {
         </div>
       </motion.div>
 
-      {/* ── Main two-column layout ────────────────────────────────────────── */}
-      <div className="flex gap-8 flex-1 min-h-0">
+      {/*
+        Layout:
+        – Mobile (< lg): photo card centred on top, then text below
+        – Desktop (lg+):  text left, photo right
+      */}
+      <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
 
-        {/* ── LEFT column: headline + text + links ─────────────────────── */}
-        <div className="flex-1 min-w-0 flex flex-col justify-between">
-
-          {/* Big headline */}
-          <div>
-            <motion.h1
-              {...rise(0.08)}
-              className="font-extrabold leading-tight mb-4"
-              style={{ fontSize: 'clamp(1.6rem, 3.8vw, 2.8rem)' }}
+        {/* Photo card — centred, shown on ALL sizes */}
+        <motion.div
+          {...rise(0.10)}
+          className="flex flex-col items-center lg:items-center lg:justify-start
+                     flex-shrink-0 order-first lg:order-last"
+          style={{ width: '100%', maxWidth: 260, margin: '0 auto', alignSelf: 'flex-start' }}
+        >
+          <div className="relative" style={{ animation: 'floatUp 4s ease-in-out infinite' }}>
+            {/* Crown */}
+            <div
+              className="absolute -top-7 left-1/2 -translate-x-1/2 text-2xl pointer-events-none"
+              style={{ filter: 'drop-shadow(0 0 8px #a855f7)' }}
             >
-              <span style={{ color: '#f1f5f9' }}>Turning Ideas{'\n'}into </span>
-              <span
-                style={{
-                  background: 'linear-gradient(90deg,#a855f7,#c084fc)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}
-              >
-                Intelligent
-              </span>
-              <span style={{ color: '#f1f5f9' }}> Solutions </span>
-              <Sparkles
-                className="inline w-6 h-6"
-                style={{ color: '#fbbf24', verticalAlign: 'middle' }}
+              👑
+            </div>
+
+            {/* Outer glow */}
+            <div
+              className="absolute inset-0 rounded-3xl pointer-events-none"
+              style={{
+                background: 'radial-gradient(circle,rgba(124,58,237,0.28) 0%,transparent 70%)',
+                transform: 'scale(1.18)',
+              }}
+            />
+
+            {/* Photo card */}
+            <div
+              className="relative w-44 sm:w-52 rounded-3xl overflow-hidden flex items-center justify-center"
+              style={{
+                height: 'auto',
+                aspectRatio: '9/12',
+                background: 'linear-gradient(135deg,#1a0a30,#2e1065,#4c1d95)',
+                border: '2px solid rgba(167,85,247,0.65)',
+                boxShadow: '0 0 36px rgba(124,58,237,0.45), inset 0 0 24px rgba(109,40,217,0.20)',
+              }}
+            >
+              <img
+                src="/photo.jpg"
+                alt={heroInfo.name}
+                className="w-full h-full object-cover object-top"
               />
-            </motion.h1>
+              <div
+                className="absolute inset-0 pointer-events-none rounded-3xl"
+                style={{ background: 'linear-gradient(135deg,rgba(255,255,255,0.05) 0%,transparent 60%)' }}
+              />
+            </div>
 
-            {/* Availability badge */}
-            {heroInfo.available && (
-              <motion.div {...rise(0.14)} className="mb-4">
-                <span
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full"
-                  style={{
-                    background: 'rgba(16,185,129,0.14)',
-                    border: '1px solid rgba(16,185,129,0.45)',
-                    color: '#34d399',
-                  }}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"
-                    style={{ animation: 'heartBeat 2s ease-in-out infinite' }} />
-                  Open to opportunities
-                </span>
-              </motion.div>
-            )}
-
-            {/* Bio paragraphs */}
-            <motion.p {...rise(0.20)} className="text-sm leading-relaxed mb-3" style={{ color: '#cbd5e1' }}>
-              I&apos;m a passionate{' '}
-              <strong style={{ color: '#e9d5ff' }}> Software Developer</strong>{' '}
-              
-
-              I'm a Software Engineer with 2.5+ years of experience in software development, working across Python, C++, JavaScript, React, and Node.js. I enjoy building practical applications, solving complex problems, and turning ideas into functional software.
-
-              My interests lie at the intersection of **Full-Stack Development and Artificial Intelligence**. I'm particularly passionate about Generative AI and Agentic AI, with hands-on experience building LLM-powered applications using LangChain, LangGraph, RAG, vector databases, and AI agents.
-
-              From developing real-time applications to building intelligent AI assistants, I enjoy exploring new technologies and continuously expanding my skills. I'm driven by curiosity, continuous learning, and the desire to build software that solves real-world problems.
-            </motion.p>
-
-            <motion.p {...rise(0.26)} className="text-sm leading-relaxed mb-6" style={{ color: '#94a3b8' }}>
-              I love solving complex problems, exploring new technologies and creating
-              solutions that make a real impact.
-            </motion.p>
-
-            {/* Quick contact row */}
-            <motion.div {...rise(0.32)} className="flex flex-wrap gap-4 mb-6">
-              <a
-                href={`mailto:${heroInfo.email}`}
-                className="flex items-center gap-1.5 text-xs transition-colors"
-                style={{ color: '#7c3aed' }}
-                onMouseEnter={e => (e.currentTarget.style.color = '#a855f7')}
-                onMouseLeave={e => (e.currentTarget.style.color = '#7c3aed')}
-              >
-                <Mail className="w-3.5 h-3.5" />
-                {heroInfo.email}
-              </a>
-              <span className="flex items-center gap-1.5 text-xs" style={{ color: '#4b5563' }}>
-                <MapPin className="w-3.5 h-3.5" style={{ color: '#6d28d9' }} />
-                {heroInfo.location}
-              </span>
-            </motion.div>
+            {/* "Code · Create · Grow" label — hidden on smallest screens, shown sm+ */}
+            <div
+              className="hidden sm:block absolute -right-12 top-1/2 -translate-y-1/2
+                         text-right pointer-events-none"
+              style={{
+                color: '#c084fc',
+                filter: 'drop-shadow(0 0 6px rgba(192,132,252,0.5))',
+                fontStyle: 'italic',
+                lineHeight: 1.7,
+              }}
+            >
+              <p className="text-sm font-semibold">Code</p>
+              <p className="text-sm font-semibold">Create</p>
+              <p className="text-sm font-semibold">Grow <span style={{ color: '#f472b6' }}>♡</span></p>
+            </div>
           </div>
 
-          {/* ── Stat badges ─────────────────────────────────────────────── */}
-          <motion.div {...rise(0.44)} className="flex flex-wrap gap-3 mt-6">
+          {/* Social icons */}
+          <motion.div {...rise(0.55)} className="flex items-center gap-3 mt-8 sm:mt-10">
+            <SocialIcon href={heroInfo.github}   aria="GitHub"   bg="rgba(30,15,60,0.80)"    border="rgba(124,58,237,0.50)" color="#c4b5fd">
+              <GitHubIcon size={18} />
+            </SocialIcon>
+            <SocialIcon href={heroInfo.linkedin} aria="LinkedIn" bg="rgba(14,43,94,0.75)"    border="rgba(56,189,248,0.50)" color="#bae6fd">
+              <LinkedInIcon size={18} />
+            </SocialIcon>
+            <SocialIcon href={RESUME_URL}         aria="Resume"   bg="rgba(76,29,149,0.55)"   border="rgba(167,85,247,0.55)" color="#fff" gradient="linear-gradient(135deg,rgba(124,58,237,0.65),rgba(109,40,217,0.65))">
+              <FileText className="w-4 h-4" />
+            </SocialIcon>
+            <SocialIcon href={`mailto:${heroInfo.email}`} aria="Email" bg="rgba(5,150,105,0.25)" border="rgba(52,211,153,0.45)" color="#6ee7b7">
+              <Mail className="w-4 h-4" />
+            </SocialIcon>
+          </motion.div>
+        </motion.div>
+
+        {/* Text column */}
+        <div className="flex-1 min-w-0 flex flex-col">
+
+          {/* Headline */}
+          <motion.h1
+            {...rise(0.08)}
+            className="font-extrabold leading-tight mb-3 sm:mb-4"
+            style={{ fontSize: 'clamp(1.4rem, 3.8vw, 2.8rem)' }}
+          >
+            <span style={{ color: '#f1f5f9' }}>Turning Ideas into </span>
+            <span style={{
+              background: 'linear-gradient(90deg,#a855f7,#c084fc)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+            }}>
+              Intelligent
+            </span>
+            <span style={{ color: '#f1f5f9' }}> Solutions </span>
+            <Sparkles className="inline w-5 h-5 sm:w-6 sm:h-6" style={{ color: '#fbbf24', verticalAlign: 'middle' }} />
+          </motion.h1>
+
+          {/* Availability */}
+          {heroInfo.available && (
+            <motion.div {...rise(0.14)} className="mb-3 sm:mb-4">
+              <span
+                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full"
+                style={{
+                  background: 'rgba(16,185,129,0.14)',
+                  border: '1px solid rgba(16,185,129,0.45)',
+                  color: '#34d399',
+                }}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"
+                  style={{ animation: 'heartBeat 2s ease-in-out infinite' }} />
+                Open to opportunities
+              </span>
+            </motion.div>
+          )}
+
+          {/* Bio */}
+          <motion.p {...rise(0.20)} className="text-sm leading-relaxed mb-3" style={{ color: '#cbd5e1' }}>
+            I&apos;m a Software Engineer with 2.5+ years of experience across Python, C++, JavaScript,
+            React and Node.js. I enjoy building practical applications and turning ideas into functional software.
+            My interests sit at the intersection of Full-Stack Development and Artificial Intelligence,
+            particularly Generative &amp; Agentic AI — LangChain, LangGraph, RAG, vector databases, and AI agents.
+          </motion.p>
+
+          <motion.p {...rise(0.26)} className="text-sm leading-relaxed mb-4 sm:mb-6" style={{ color: '#94a3b8' }}>
+            I love solving complex problems, exploring new technologies and creating solutions that make a real impact.
+          </motion.p>
+
+          {/* Contact row */}
+          <motion.div {...rise(0.32)} className="flex flex-wrap gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <a
+              href={`mailto:${heroInfo.email}`}
+              className="flex items-center gap-1.5 text-xs transition-colors break-all"
+              style={{ color: '#7c3aed' }}
+              onMouseEnter={e => (e.currentTarget.style.color = '#a855f7')}
+              onMouseLeave={e => (e.currentTarget.style.color = '#7c3aed')}
+            >
+              <Mail className="w-3.5 h-3.5 flex-shrink-0" />
+              {heroInfo.email}
+            </a>
+            <span className="flex items-center gap-1.5 text-xs" style={{ color: '#4b5563' }}>
+              <MapPin className="w-3.5 h-3.5 flex-shrink-0" style={{ color: '#6d28d9' }} />
+              {heroInfo.location}
+            </span>
+          </motion.div>
+
+          {/* Stat badges */}
+          <motion.div {...rise(0.44)} className="flex flex-wrap gap-2 sm:gap-3 mt-auto">
             {STATS.map(stat => (
               <div
                 key={stat.label}
-                className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl"
+                className="flex items-center gap-2 sm:gap-2.5 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl"
                 style={{
                   background: 'rgba(30,15,60,0.70)',
                   border: '1px solid rgba(124,58,237,0.35)',
@@ -167,92 +234,11 @@ export function AboutPage() {
           </motion.div>
         </div>
 
-        {/* ── RIGHT column: photo placeholder ──────────────────────── */}
-        <motion.div
-          {...rise(0.15)}
-          className="hidden lg:flex flex-col items-center justify-center flex-shrink-0"
-          style={{ width: 'clamp(180px, 26%, 280px)' }}
-        >
-          {/* Profile photo frame — tilted card like reference */}
-          <div className="relative" style={{ animation: 'floatUp 4s ease-in-out infinite' }}>
-            {/* Crown decoration */}
-            <div
-              className="absolute -top-8 left-1/2 -translate-x-1/2 text-2xl pointer-events-none"
-              style={{ filter: 'drop-shadow(0 0 8px #a855f7)' }}
-            >
-              👑
-            </div>
-
-            {/* Outer glow */}
-            <div
-              className="absolute inset-0 rounded-3xl pointer-events-none"
-              style={{
-                background: 'radial-gradient(circle,rgba(124,58,237,0.28) 0%,transparent 70%)',
-                transform: 'scale(1.18)',
-              }}
-            />
-
-            {/* Photo card — tilted */}
-            <div
-              className="relative w-52 h-64 rounded-3xl overflow-hidden flex items-center justify-center"
-              style={{
-                background: 'linear-gradient(135deg,#1a0a30,#2e1065,#4c1d95)',
-                border: '2px solid rgba(167,85,247,0.65)',
-                boxShadow: '0 0 36px rgba(124,58,237,0.45), inset 0 0 24px rgba(109,40,217,0.20)',
-                transform: 'rotate(0deg)',
-              }}
-            >
-              {/*  Your photo from /public/photo.jpg */}
-              <img
-                src="/photo.jpg"
-                alt={heroInfo.name}
-                className="w-full aspect-[9/16] object-cover"               />
-
-              {/* Shimmer overlay */}
-              <div
-                className="absolute inset-0 pointer-events-none rounded-3xl"
-                style={{ background: 'linear-gradient(135deg,rgba(255,255,255,0.05) 0%,transparent 60%)' }}
-              />
-            </div>
-
-            {/* "Code · Create · Grow" label */}
-            <div
-              className="absolute -right-12 top-1/2 -translate-y-1/2 text-right pointer-events-none"
-              style={{
-                color: '#c084fc',
-                filter: 'drop-shadow(0 0 6px rgba(192,132,252,0.5))',
-                fontStyle: 'italic',
-                lineHeight: 1.7,
-              }}
-            >
-              <p className="text-sm font-semibold">Code</p>
-              <p className="text-sm font-semibold">Create</p>
-              <p className="text-sm font-semibold">Grow <span style={{ color: '#f472b6' }}>♡</span></p>
-            </div>
-          </div>
-
-          {/* Social icon row below card */}
-          <motion.div {...rise(0.888)} className="flex items-center gap-3 mt-10">
-            <SocialIcon href={heroInfo.github}   aria="GitHub"   bg="rgba(30,15,60,0.80)"    border="rgba(124,58,237,0.50)" color="#c4b5fd">
-              <GitHubIcon size={18} />
-            </SocialIcon>
-            <SocialIcon href={heroInfo.linkedin} aria="LinkedIn" bg="rgba(14,43,94,0.75)"    border="rgba(56,189,248,0.50)" color="#bae6fd">
-              <LinkedInIcon size={18} />
-            </SocialIcon>
-            <SocialIcon href={RESUME_URL}         aria="Resume"   bg="rgba(76,29,149,0.55)"   border="rgba(167,85,247,0.55)" color="#fff" gradient="linear-gradient(135deg,rgba(124,58,237,0.65),rgba(109,40,217,0.65))">
-              <FileText className="w-4 h-4" />
-            </SocialIcon>
-            <SocialIcon href={`mailto:${heroInfo.email}`} aria="Email" bg="rgba(5,150,105,0.25)" border="rgba(52,211,153,0.45)" color="#6ee7b7">
-              <Mail className="w-4 h-4" />
-            </SocialIcon>
-          </motion.div>
-        </motion.div>
       </div>
     </div>
   )
 }
 
-// ── SocialIcon ─────────────────────────────────────────────────────────────────
 function SocialIcon({
   href, aria, bg, border, color, gradient, children,
 }: {
@@ -267,20 +253,12 @@ function SocialIcon({
       aria-label={aria}
       className="w-10 h-10 rounded-xl flex items-center justify-center
                  transition-all duration-200 flex-shrink-0"
-      style={{
-        background: gradient ?? bg,
-        border: `1px solid ${border}`,
-        color,
-      }}
+      style={{ background: gradient ?? bg, border: `1px solid ${border}`, color }}
       onMouseEnter={e => {
-        e.currentTarget.style.boxShadow   = `0 0 14px ${border.replace('0.50','0.60').replace('0.45','0.60')}`
-        e.currentTarget.style.background  = gradient
-          ? gradient.replace('rgba(','rgba(').replace('0.65','0.90')
-          : bg.replace('0.80','0.95').replace('0.75','0.95').replace('0.25','0.45')
+        e.currentTarget.style.boxShadow = `0 0 14px ${border}`
       }}
       onMouseLeave={e => {
-        e.currentTarget.style.boxShadow  = 'none'
-        e.currentTarget.style.background = gradient ?? bg
+        e.currentTarget.style.boxShadow = 'none'
       }}
     >
       {children}

@@ -83,12 +83,13 @@ export class EnvironmentScene extends Phaser.Scene {
   // ── Large planet (like the reference image) ───────────────────────────────
   private drawPlanet(W: number, H: number): void {
     const g = this.add.graphics().setDepth(3)
-    // Big glowing planet — upper right
     const px = W * 0.82, py = H * 0.28, pr = Math.min(W, H) * 0.22
+    const isMobile = W < 640
 
-    // Outer glow rings
-    for (let i = 8; i >= 0; i--) {
-      g.fillStyle(0x4c1d95, 0.022 + i * 0.012)
+    // Outer glow rings — fewer/weaker on mobile
+    const glowLayers = isMobile ? 4 : 9
+    for (let i = glowLayers - 1; i >= 0; i--) {
+      g.fillStyle(0x4c1d95, (isMobile ? 0.015 : 0.022) + i * 0.012)
       g.fillCircle(px, py, pr + i * pr * 0.18)
     }
     // Planet body gradient (bands)
@@ -240,12 +241,19 @@ export class EnvironmentScene extends Phaser.Scene {
   // ── Stars ─────────────────────────────────────────────────────────────────
   private initStars(W: number, H: number): void {
     this.starGfx = this.add.graphics().setDepth(1)
-    for (let i=0;i<Math.floor(W*H/1800);i++) {
+    // On narrow viewports (phones) the virtual world W is 1024 but the actual
+    // screen is small — use the real viewport width for density so stars don't
+    // pile up. Also cap at a lower density on touch devices.
+    const screenW = this.scale.width
+    const isMobile = screenW < 640
+    const density = isMobile ? 4800 : 1800   // larger divisor = fewer stars
+    for (let i = 0; i < Math.floor(W * H / density); i++) {
       this.stars.push({
-        x:Math.random()*W, y:Math.random()*H*0.82,
-        r:Math.random()*1.6+0.25,
-        a:Math.random()*0.7+0.3,
-        sp:Math.random()*0.016+0.003,
+        x:  Math.random() * W,
+        y:  Math.random() * H * 0.82,
+        r:  Math.random() * (isMobile ? 1.2 : 1.6) + 0.25,
+        a:  Math.random() * 0.7 + 0.3,
+        sp: Math.random() * 0.016 + 0.003,
       })
     }
   }
@@ -291,14 +299,17 @@ export class EnvironmentScene extends Phaser.Scene {
   private initParticles(W: number, H: number): void {
     this.particleGfx = this.add.graphics().setDepth(13)
     const pal=[C.violet,C.gold,C.crystalBlue,C.crystalGold,0x2dd4bf,C.lilac,0xf472b6]
-    for (let i=0;i<80;i++) {
+    // Reduce particle count on mobile to avoid the "overly glittery" look
+    const isMobile = this.scale.width < 640
+    const count = isMobile ? 20 : 80
+    for (let i=0;i<count;i++) {
       const life=3000+Math.random()*5000
       this.particles.push({
         x:Math.random()*W, y:H*0.25+Math.random()*H*0.60,
         vx:(Math.random()-0.5)*0.20, vy:-(0.04+Math.random()*0.18),
-        r:0.6+Math.random()*1.8,
+        r:0.6+Math.random()*(isMobile ? 1.2 : 1.8),
         col:pal[Math.floor(Math.random()*pal.length)],
-        a:0.28+Math.random()*0.45,
+        a: isMobile ? 0.18+Math.random()*0.25 : 0.28+Math.random()*0.45,
         life:Math.random()*life, max:life,
       })
     }
@@ -332,9 +343,14 @@ export class EnvironmentScene extends Phaser.Scene {
 
     // Crystals pulse
     this.crystalGfx.clear()
+    const isMobile = this.scale.width < 640
     for (const c of this.crystals) {
       const glow=0.4+Math.sin(this.elapsed*0.001*c.sp+c.ph)*0.38
-      this.crystalGfx.fillStyle(c.col,0.05*glow*4); this.crystalGfx.fillCircle(c.x,c.y-c.h*0.4,c.h)
+      // On mobile reduce the large outer glow circle radius to avoid excess glitter
+      if (!isMobile) {
+        this.crystalGfx.fillStyle(c.col,0.05*glow*4)
+        this.crystalGfx.fillCircle(c.x,c.y-c.h*0.4,c.h)
+      }
       this.crystalGfx.fillStyle(c.col,0.48+glow*0.30)
       this.crystalGfx.fillTriangle(c.x,c.y-c.h,c.x-c.h*0.28,c.y,c.x+c.h*0.28,c.y)
       this.crystalGfx.fillStyle(C.white,0.20+glow*0.16)
@@ -363,7 +379,10 @@ export class EnvironmentScene extends Phaser.Scene {
       }
       const t=p.life/p.max, fade=t<0.1?t/0.1:t>0.85?(1-t)/0.15:1
       this.particleGfx.fillStyle(p.col,p.a*fade); this.particleGfx.fillCircle(p.x,p.y,p.r)
-      this.particleGfx.fillStyle(p.col,p.a*fade*0.18); this.particleGfx.fillCircle(p.x,p.y,p.r*2.2)
+      // Skip the outer halo on mobile — the main dot is enough
+      if (!isMobile) {
+        this.particleGfx.fillStyle(p.col,p.a*fade*0.18); this.particleGfx.fillCircle(p.x,p.y,p.r*2.2)
+      }
     }
   }
 }

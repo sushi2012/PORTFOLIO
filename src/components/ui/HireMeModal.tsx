@@ -28,13 +28,13 @@ export function HireMeModal({ onClose }: Props) {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.88, y: 20 }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
         role="dialog"
         aria-modal="true"
         aria-label="Hire Me"
       >
         <div
-          className="relative w-full max-w-sm rounded-2xl overflow-hidden"
+          className="relative w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl overflow-hidden"
           style={{
             background: 'linear-gradient(160deg,rgba(15,10,30,0.98) 0%,rgba(25,12,50,0.97) 100%)',
             backdropFilter: 'blur(24px)',
@@ -51,7 +51,7 @@ export function HireMeModal({ onClose }: Props) {
             }}
           />
 
-          <div className="relative px-7 py-7">
+          <div className="relative px-4 sm:px-7 py-5 sm:py-7">
             {/* Close */}
             <button
               onClick={onClose}
