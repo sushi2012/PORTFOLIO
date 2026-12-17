@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import {
-  ISLAND_DEFS, OPEN_PAGE_EVENT, WALK_TO_EVENT, ROBOT_MOVE_EVENT, layoutW,
+  ISLAND_DEFS, OPEN_PAGE_EVENT, WALK_TO_EVENT, ROBOT_MOVE_EVENT,
   islCX, islH, islSignX, islSurface, islW,
   type IslandDef,
 } from '@/game/environments/IslandDefinitions'
@@ -15,7 +15,7 @@ export class IslandScene extends Phaser.Scene {
   constructor() { super({ key: SCENE_KEYS.ISLAND }) }
 
   create(): void {
-    const W = layoutW(this.scale.width), H = this.scale.height
+    const W=this.scale.width, H=this.scale.height
     this.buildSignboards(W,H)
     this.buildRunes(W,H)
     this.buildLabels(W,H)
@@ -149,7 +149,6 @@ export class IslandScene extends Phaser.Scene {
 
   // ── Hit zones + E-key prompt ───────────────────────────────────────────────
   private buildHitZones(W: number, H: number): void {
-    const isTouch = window.matchMedia?.('(pointer: coarse)').matches ?? false
     for (const isl of ISLAND_DEFS) {
       const sx    = islSignX(isl,W)
       const surf  = islSurface(isl,W,H)
@@ -174,8 +173,7 @@ export class IslandScene extends Phaser.Scene {
         },900)
       })
 
-      const prompt = this.add.text(sx, surf-postH-bh-26,
-        isTouch ? '✦ Tap Sign / Button to Explore' : '[ E ]  Explore', {
+      const prompt = this.add.text(sx, surf-postH-bh-26, '[ E ]  Explore', {
         fontFamily:'monospace', fontSize:'12px',
         color:'#fde68a', stroke:'#000000', strokeThickness:3,
         backgroundColor:'#0a0518ee', padding:{x:8,y:4},

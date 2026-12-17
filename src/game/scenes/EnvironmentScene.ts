@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { ISLAND_DEFS, layoutW, islCX, islCY, islH, islSurface, islW } from '@/game/environments/IslandDefinitions'
+import { ISLAND_DEFS, islCX, islCY, islH, islSurface, islW } from '@/game/environments/IslandDefinitions'
 import { SCENE_KEYS } from '@/types/game'
 
 const C = {
@@ -42,7 +42,7 @@ export class EnvironmentScene extends Phaser.Scene {
   constructor() { super({ key: SCENE_KEYS.ENVIRONMENT }) }
 
   create(): void {
-    const W = layoutW(this.scale.width), H = this.scale.height
+    const W = this.scale.width, H = this.scale.height
     this.drawSky(W, H)
     this.drawMountains(W, H)
     this.drawPlanet(W, H)
@@ -307,7 +307,7 @@ export class EnvironmentScene extends Phaser.Scene {
   // ── Update ────────────────────────────────────────────────────────────────
   update(_t: number, delta: number): void {
     this.elapsed += delta
-    const W = layoutW(this.scale.width), H = this.scale.height
+    const W=this.scale.width, H=this.scale.height
 
     // Stars twinkle
     this.starGfx.clear()
